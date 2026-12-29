@@ -15,43 +15,64 @@
     <!-- Sunflower Background Pattern -->
     <div class="bg-pattern"></div>
 
-    <!-- Title & Score -->
-    <div class="game-title">Ninja</div>
-    <div class="score-board">Score: <span id="score">0</span></div>
-    <div class="high-score">Best: <span id="highScore">0</span></div>
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="high-score">🏆 Best: <span id="highScore">0</span></div>
+        <div class="game-title">Ninja</div>
+        <div class="score-board">Score: <span id="score">0</span></div>
+    </div>
+
+    <!-- Lives & Pause -->
+    <div class="game-controls">
+        <div class="lives">Lives: <span id="lives">❤️❤️❤️</span></div>
+        <button class="pause-btn" id="pauseBtn">⏸️ Pause</button>
+    </div>
 
     <!-- Game Area -->
-    <div class="game-container">
+    <div class="game-container" id="gameContainer">
+        <div class="sky-decorations">
+            <span class="cloud">☁️</span>
+            <span class="cloud cloud-2">☁️</span>
+            <span class="sunflower-decor">🌻</span>
+        </div>
         <div class="ground" id="ground">
             <div class="ninja" id="ninja">🥷</div>
         </div>
     </div>
 
-    <!-- Controls -->
+    <!-- Instructions -->
     <div class="instructions">
-        Press <strong>SPACE</strong> or tap to jump!
+        <strong>SPACE</strong> or <strong>tap</strong> to jump! 🌻 Collect sunflowers for bonus points!
     </div>
-    <button class="jump-btn" id="jumpBtn">🌻 JUMP</button>
+    <button class="jump-btn" id="jumpBtn">🌻 JUMP!</button>
+
+    <!-- Pause Overlay -->
+    <div class="pause-overlay" id="pauseOverlay">
+        <h2>⏸️ Paused</h2>
+        <button class="restart-btn" id="resumeBtn">▶️ Resume</button>
+    </div>
 
     <!-- Game Over Screen -->
     <div class="game-over" id="gameOver">
-        <h2>Game Over!</h2>
-        <p>Score: <span id="finalScore">0</span></p>
+        <h2>🌟 Game Over!</h2>
+        <p class="final-score">Score: <span id="finalScore">0</span></p>
+        <p class="bonus-score" id="bonusScore"></p>
         
         <div class="name-input">
             <input type="text" id="playerName" placeholder="Your name" maxlength="12">
-            <button class="save-btn" id="saveScoreBtn">Save</button>
+            <button class="save-btn" id="saveScoreBtn">💾 Save Score</button>
         </div>
         
-        <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        <button class="restart-btn" onclick="restartGame()">🔄 Play Again</button>
         
         <div class="leaderboard">
             <h3>🏆 Leaderboard</h3>
-            <div id="leaderList"></div>
+            <div id="leaderList">
+                <p class="empty-leaderboard">No scores yet — be the first!</p>
+            </div>
         </div>
     </div>
 
-    <!-- Config first, then game script -->
     <script src="config.js"></script>
     <script src="script.js"></script>
 </body>
