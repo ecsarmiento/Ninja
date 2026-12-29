@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N is for Ninja 🥷</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(#1a1a2e, #16213e);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        h1 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        h1 span {
+            color: #ffd700;
+        }
+        .game-container {
+            perspective: 800px;
+        }
+        .road {
+            width: 400px;
+            height: 300px;
+            background: #222;
+            transform: rotateX(60deg);
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .ninja {
+            position: absolute;
+            bottom: 20px;
+            left: 80px;
+            font-size: 60px;
+            transition: bottom 0.5s ease;
+        }
+        .obstacle {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 50px;
+        }
+        .instructions {
+            color: white;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #ffd700;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1><span>N</span> is for Ninja 🥷</h1>
+    <div class="game-container">
+        <div class="road">
+            <div class="ninja" id="ninja">🥷</div>
+            <div class="obstacle" id="obstacle">🪨</div>
+        </div>
+    </div>
+    <div class="instructions">
+        <p>Click the button or press SPACE to make the Ninja jump over the rock!</p>
+        <button onclick="jump()">JUMP!</button>
+    </div>
+
+    <script>
+        const ninja = document.getElementById('ninja');
+        let isJumping = false;
+
+        function jump() {
+            if(isJumping) return;
+            isJumping = true;
+            ninja.style.bottom = "140px";
+            setTimeout(() => {
+                ninja.style.bottom = "20px";
+                isJumping = false;
+            }, 500);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if(e.code === 'Space') {
+                jump();
+            }
+        });
+    </script>
+</body>
+</html>
