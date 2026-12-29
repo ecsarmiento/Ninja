@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Ninja</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Firebase -->
+    
+    <!-- Firebase - Load ONCE -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 </head>
 <body>
 
-    <!-- Sunflower Background -->
-    <div class="bg-pattern" id="bgPattern"></div>
+    <!-- Sunflower Background Pattern -->
+    <div class="bg-pattern"></div>
 
     <!-- Title & Score -->
     <div class="game-title">Ninja</div>
@@ -44,21 +45,14 @@
         
         <button class="restart-btn" onclick="restartGame()">Play Again</button>
         
-        <!-- Leaderboard -->
-        <div class="leaderboard" id="leaderboard">
+        <div class="leaderboard">
             <h3>🏆 Leaderboard</h3>
             <div id="leaderList"></div>
         </div>
     </div>
 
-    <!-- Firebase first -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    
-    <!-- Config second -->
+    <!-- Config first, then game script -->
     <script src="config.js"></script>
-    
-    <!-- Game code LAST -->
     <script src="script.js"></script>
 </body>
 </html>
