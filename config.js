@@ -1,18 +1,18 @@
-// ==============================================
-// REPLACE THIS WITH YOUR OWN FIREBASE PROJECT CONFIG
-// GET IT FROM: Firebase Console → Project Settings → "Add App" → CDN
-// ==============================================
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY_HERE",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com/",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyB1OIHvuv0ojH6t0O6NA6DJ9-goHUJkm4M",
+  authDomain: "ninja-game-leaderboard.firebaseapp.com",
+  databaseURL: "https://ninja-game-leaderboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ninja-game-leaderboard",
+  storageBucket: "ninja-game-leaderboard.firebasestorage.app",
+  messagingSenderId: "402022462660",
+  appId: "1:402022462660:web:8a40625b9e0f21d5b60591"
 };
 
 // Initialize Firebase
-const app = firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-const scoresRef = db.ref('ninja_scores');
+const app = initializeApp(firebaseConfig);
