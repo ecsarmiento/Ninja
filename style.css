@@ -8,7 +8,8 @@
 body {
     background: linear-gradient(180deg, #FFF8E1 0%, #FFECB3 40%, #FFE082 100%);
     min-height: 100vh;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     touch-action: manipulation;
 }
 
@@ -21,29 +22,32 @@ body {
     height: 100%;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.08;
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='15' y='40' font-size='24'%3E🌻%3C/text%3E%3C/svg%3E");
-    background-size: 80px 80px;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='25' y='50' font-size='30'%3E🌻%3C/text%3E%3C/svg%3E");
+    background-size: 100px 100px;
 }
 
-/* === Title & Score === */
+/* === Top Bar === */
+.top-bar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
 .game-title {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
     font-weight: 900;
     color: #E65100;
     text-shadow: 3px 3px 0 #FFC107, 5px 5px 0 rgba(0,0,0,0.1);
-    z-index: 10;
     letter-spacing: 2px;
 }
 
 .score-board {
-    position: absolute;
-    top: 25px;
-    right: 25px;
     background: #FF8F00;
     color: white;
     padding: 10px 22px;
@@ -51,13 +55,9 @@ body {
     font-size: 1.15rem;
     font-weight: bold;
     box-shadow: 0 4px 0 #E65100;
-    z-index: 10;
 }
 
 .high-score {
-    position: absolute;
-    top: 25px;
-    left: 25px;
     background: #FFC107;
     color: #8D4E00;
     padding: 8px 18px;
@@ -65,29 +65,102 @@ body {
     font-size: 0.95rem;
     font-weight: 600;
     box-shadow: 0 3px 0 #E6A700;
+}
+
+/* === Lives & Pause === */
+.game-controls {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 25px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
     z-index: 10;
 }
 
-/* === Game World — 2D Flat Style === */
+.lives {
+    font-size: 1.2rem;
+    color: #C62828;
+    font-weight: bold;
+}
+
+.pause-btn {
+    padding: 6px 16px;
+    font-size: 0.95rem;
+    background: #FFD54F;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #5D4037;
+    font-weight: 600;
+    box-shadow: 0 2px 0 #E6A700;
+    transition: all 0.1s ease;
+}
+
+.pause-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 #E6A700;
+}
+
+/* === Game World — WIDER AREA === */
 .game-container {
     width: 100%;
-    height: 100vh;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 160px;
+    max-width: 900px;
+    height: 320px;
+    margin: 0 auto;
     position: relative;
     z-index: 5;
+    overflow: hidden;
+}
+
+.sky-decorations {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cloud {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.6;
+    top: 30px;
+    animation: floatCloud 20s linear infinite;
+}
+
+.cloud-2 {
+    font-size: 2rem;
+    top: 60px;
+    animation-duration: 30s;
+    animation-delay: -10s;
+}
+
+.sunflower-decor {
+    position: absolute;
+    font-size: 2.5rem;
+    right: 50px;
+    top: 40px;
+    opacity: 0.4;
+}
+
+@keyframes floatCloud {
+    from { transform: translateX(100px); }
+    to { transform: translateX(-200px); }
 }
 
 .ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
     width: 100%;
-    max-width: 600px;
-    height: 180px;
+    height: 140px;
     background: linear-gradient(to bottom, #8BC34A 0%, #689F38 100%);
     border-top: 8px solid #558B2F;
     border-radius: 12px 12px 0 0;
-    position: relative;
     overflow: hidden;
     box-shadow: inset 0 -15px 30px rgba(0,0,0,0.1);
 }
@@ -102,20 +175,20 @@ body {
     background: repeating-linear-gradient(
         90deg,
         #9CCC65 0px,
-        #9CCC65 30px,
-        transparent 30px,
-        transparent 60px
+        #9CCC65 40px,
+        transparent 40px,
+        transparent 80px
     );
     opacity: 0.6;
 }
 
-/* === 2D Ninja — Standing Pose === */
+/* === 2D Ninja === */
 .ninja {
     position: absolute;
     bottom: 20px;
     left: 60px;
-    font-size: 64px;
-    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+    font-size: 56px;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
     z-index: 6;
     filter: drop-shadow(3px 3px 0 rgba(0,0,0,0.15));
 }
@@ -124,41 +197,67 @@ body {
     transform: translateY(-110px);
 }
 
-/* === Obstacles === */
+.ninja.hit {
+    animation: hitFlash 0.5s ease;
+}
+
+@keyframes hitFlash {
+    0%, 100% { opacity: 1; }
+    25%, 75% { opacity: 0.3; }
+}
+
+/* === Obstacles — SMALLER & EASIER === */
 .obstacle {
     position: absolute;
     bottom: 20px;
-    right: -60px;
-    font-size: 50px;
-    animation: moveObstacle 2.5s linear forwards;
+    right: -50px;
+    font-size: 36px;
+    animation: moveObstacle 3.5s linear forwards;
     z-index: 5;
     filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.15));
 }
 
 @keyframes moveObstacle {
-    from { right: -60px; }
+    from { right: -50px; }
     to { right: 110%; }
 }
 
-/* === Controls === */
-.instructions {
+/* === Sunflower Power-up === */
+.sunflower-powerup {
     position: absolute;
-    bottom: 110px;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 80px;
+    right: -50px;
+    font-size: 32px;
+    animation: moveObstacle 4s linear forwards;
+    z-index: 4;
+    filter: drop-shadow(0 0 8px rgba(255, 193, 7, 0.6));
+}
+
+.collected {
+    animation: collectPop 0.4s ease forwards;
+}
+
+@keyframes collectPop {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+/* === Instructions === */
+.instructions {
     text-align: center;
     color: #8D6E63;
-    font-size: 1rem;
+    font-size: 0.95rem;
+    padding: 15px;
+    position: relative;
     z-index: 10;
 }
 
 .jump-btn {
-    position: absolute;
-    bottom: 40px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 16px 50px;
-    font-size: 1.2rem;
+    display: block;
+    margin: 0 auto 30px;
+    padding: 16px 60px;
+    font-size: 1.25rem;
     font-weight: bold;
     border: none;
     border-radius: 50px;
@@ -173,8 +272,32 @@ body {
 }
 
 .jump-btn:active {
-    transform: translateX(-50%) translateY(4px);
+    transform: translateY(4px);
     box-shadow: 0 1px 0 #E68900;
+}
+
+/* === Pause Overlay === */
+.pause-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+}
+
+.pause-overlay.show {
+    display: flex;
+}
+
+.pause-overlay h2 {
+    color: #FFC107;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
 }
 
 /* === Game Over Screen === */
@@ -186,13 +309,13 @@ body {
     transform: translate(-50%, -50%);
     background: #FFF8E1;
     border: 4px solid #FFB300;
-    padding: 35px 40px;
+    padding: 30px 35px;
     border-radius: 24px;
     text-align: center;
-    z-index: 100;
+    z-index: 300;
     color: #5D4037;
     max-width: 90%;
-    width: 340px;
+    width: 360px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.15);
 }
 
@@ -206,11 +329,18 @@ body {
     color: #E65100;
 }
 
-.game-over > p {
-    font-size: 1.3rem;
-    margin-bottom: 20px;
+.final-score {
+    font-size: 1.4rem;
+    margin-bottom: 5px;
     color: #FF6F00;
     font-weight: 600;
+}
+
+.bonus-score {
+    font-size: 1rem;
+    color: #F57C00;
+    margin-bottom: 15px;
+    font-style: italic;
 }
 
 /* === Name Input === */
@@ -292,6 +422,12 @@ body {
     font-size: 1.1rem;
 }
 
+.empty-leaderboard {
+    color: #999;
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
 .leader-item {
     display: flex;
     justify-content: space-between;
@@ -308,14 +444,14 @@ body {
 .leader-item:nth-child(3) { background: #FFD54F; color: #7F5000; }
 
 /* === Mobile === */
-@media (max-width: 550px) {
-    .ground {
-        width: 95%;
-        height: 160px;
-        
-    }
-    .ninja { left: 30px; font-size: 52px; }
-    .obstacle { font-size: 42px; }
-    .game-title { font-size: 2rem; }
-    .game-over { padding: 25px 20px; }
+@media (max-width: 600px) {
+    .game-title { font-size: 1.8rem; }
+    .score-board, .high-score { padding: 6px 12px; font-size: 0.9rem; }
+    .game-container { height: 260px; }
+    .ninja { font-size: 44px; left: 30px; }
+    .obstacle { font-size: 30px; }
+    .cloud { font-size: 2rem; }
+    .instructions { font-size: 0.85rem; }
+    .jump-btn { padding: 14px 40px; font-size: 1.1rem; }
+    .game-over { padding: 20px; }
 }
