@@ -312,6 +312,7 @@ body {
     .ground {
         width: 95%;
         height: 160px;
+        
     }
     .ninja { left: 30px; font-size: 52px; }
     .obstacle { font-size: 42px; }
