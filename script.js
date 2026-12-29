@@ -49,13 +49,12 @@ function playSound(type) {
 
 // ========== GAME VARIABLES ==========
 const ninja = document.getElementById('ninja');
-const road = document.getElementById('road');
+const ground = document.getElementById('ground');
 const scoreEl = document.getElementById('score');
 const highScoreEl = document.getElementById('highScore');
 const finalScoreEl = document.getElementById('finalScore');
 const gameOverEl = document.getElementById('gameOver');
 const jumpBtn = document.getElementById('jumpBtn');
-const starsContainer = document.getElementById('stars');
 const saveScoreBtn = document.getElementById('saveScoreBtn');
 const playerNameInput = document.getElementById('playerName');
 const leaderList = document.getElementById('leaderList');
@@ -66,22 +65,11 @@ let gameRunning = true;
 let isJumping = false;
 let obstacles = [];
 let spawnInterval;
-let baseSpeed = 3000;
+let baseSpeed = 2500;
 let obstacleId = 0;
 let scoreSaved = false;
 
 highScoreEl.textContent = highScore;
-
-// ========== CREATE STARS ==========
-for (let i = 0; i < 100; i++) {
-    const star = document.createElement('div');
-    star.className = 'star';
-    star.textContent = '✦';
-    star.style.left = Math.random() * 100 + '%';
-    star.style.top = Math.random() * 100 + '%';
-    star.style.animationDelay = Math.random() * 3 + 's';
-    starsContainer.appendChild(star);
-}
 
 // ========== JUMP ==========
 function jump() {
@@ -95,7 +83,7 @@ function jump() {
     setTimeout(() => {
         ninja.classList.remove('jumping');
         isJumping = false;
-    }, 400);
+    }, 350);
 }
 
 // ========== CREATE OBSTACLE ==========
@@ -106,14 +94,14 @@ function createObstacle() {
     obs.className = 'obstacle';
     obs.id = 'obs-' + (++obstacleId);
     
-    const items = ['🪨', '📦', '🌵', '💀'];
+    const items = ['🪨', '📦', '🌵', '🍂', '🌿'];
     obs.textContent = items[Math.floor(Math.random() * items.length)];
     obs.passed = false;
     
-    const speed = Math.max(1500, baseSpeed - (score * 40));
+    const speed = Math.max(1000, baseSpeed - (score * 50));
     obs.style.animationDuration = speed + 'ms';
     
-    road.appendChild(obs);
+    ground.appendChild(obs);
     obstacles.push(obs);
 
     setTimeout(() => checkCollision(obs), 100);
@@ -137,7 +125,7 @@ function checkCollision(obs) {
     const overlapX = ninjaRect.left < obsRect.right && ninjaRect.right > obsRect.left;
     const onGround = !isJumping;
 
-    if (overlapX && onGround && obsRect.left < ninjaRect.right - 10 && obsRect.right > ninjaRect.left + 10) {
+    if (overlapX && onGround && obsRect.left < ninjaRect.right - 15 && obsRect.right > ninjaRect.left + 15) {
         gameOver();
         return;
     }
@@ -173,18 +161,14 @@ function gameOver() {
     }
     
     gameOverEl.classList.add('show');
-    
-    // Load the online leaderboard from Firebase
     loadLeaderboard();
 }
 
 // ========== RESTART GAME ==========
 function restartGame() {
-    // Clear all obstacles
     obstacles.forEach(obs => { if (obs.parentNode) obs.remove(); });
     obstacles = [];
     
-    // Reset state
     score = 0;
     scoreEl.textContent = '0';
     gameRunning = true;
@@ -193,24 +177,19 @@ function restartGame() {
     playerNameInput.value = '';
     saveScoreBtn.disabled = false;
     
-    // Start spawning
     startSpawning();
 }
 
 // ========== SPAWN OBSTACLES ==========
 function startSpawning() {
-    // Spawn first obstacle right away
     createObstacle();
     
-    // Spawn new obstacles — faster as score increases
     function updateSpawnRate() {
         if (!gameRunning) return;
         createObstacle();
-        const interval = Math.max(800, 1500 - score * 30);
+        const interval = Math.max(700, 1400 - score * 35);
         spawnInterval = setTimeout(updateSpawnRate, interval);
     }
-    spawnInterval = setTimeout(updateSpawnRate, 1200);
-}
 
 // ========== FIREBASE — SAVE SCORE ==========
 function saveScoreToFirebase() {
@@ -227,7 +206,6 @@ function saveScoreToFirebase() {
         timestamp: Date.now()
     });
     
-    // Refresh leaderboard after saving
     setTimeout(loadLeaderboard, 500);
 }
 
@@ -241,10 +219,8 @@ function loadLeaderboard() {
             list.push(data[key]);
         }
         
-        // Sort from highest to lowest
         list.sort((a, b) => b.score - a.score);
         
-        // Display on screen
         leaderList.innerHTML = '';
         list.forEach((player, index) => {
             const div = document.createElement('div');
@@ -274,3 +250,7 @@ saveScoreBtn.addEventListener('click', saveScoreToFirebase);
 // ========== START GAME ==========
 startSpawning();
 
+    spawnInterval = setTimeout(updateSpawnRate, 1100);
+}
+
+// ========== FIREBASE — SAVE SCORE =========
