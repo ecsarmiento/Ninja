@@ -2,106 +2,84 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>N is for Ninja 🥷</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
         }
         body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(#1a1a2e, #16213e);
-            min-height: 100vh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            touch-action: manipulation;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        .ui {
+            position: fixed;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .title {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
             color: white;
         }
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+        .title h1 {
+            font-size: clamp(1.5rem, 5vw, 2.8rem);
         }
-        h1 span {
+        .title span {
             color: #ffd700;
         }
         .score-board {
-            font-size: 1.5rem;
-            background: rgba(0,0,0,0.3);
-            padding: 10px 25px;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
             border-radius: 50px;
-            margin-bottom: 20px;
-        }
-        .game-container {
-            perspective: 800px;
-        }
-        .road {
-            width: 450px;
-            height: 300px;
-            background: linear-gradient(to bottom, #2a2a4a, #1a1a3a);
-            transform: rotateX(60deg);
-            position: relative;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
-        .road::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: repeating-linear-gradient(
-                90deg,
-                #ffd700 0px,
-                #ffd700 30px,
-                transparent 30px,
-                transparent 60px
-            );
-        }
-        .ninja {
-            position: absolute;
-            bottom: 20px;
-            left: 60px;
-            font-size: 60px;
-            transition: bottom 0.4s ease-out;
-            z-index: 10;
-        }
-        .obstacle {
-            position: absolute;
-            bottom: 20px;
-            right: -60px;
-            font-size: 45px;
-            animation: moveObstacle 3s linear infinite;
-        }
-        @keyframes moveObstacle {
-            from { right: -60px; }
-            to { right: 105%; }
-        }
-        .instructions {
-            margin-top: 25px;
-            text-align: center;
-        }
-        button {
-            padding: 14px 32px;
             font-size: 1.2rem;
+            color: #ffd700;
             font-weight: bold;
-            border: none;
-            border-radius: 8px;
-            background: linear-gradient(135deg, #ffd700, #ffaa00);
-            color: #1a1a2e;
-            cursor: pointer;
-            margin-top: 15px;
-            box-shadow: 0 4px 0 #cc8800;
-            transition: transform 0.1s, box-shadow 0.1s;
         }
-        button:active {
-            transform: translateY(4px);
-            box-shadow: none;
+        .controls-hint {
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+        }
+        .jump-btn {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffd700, #ffaa00);
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1a1a2e;
+            box-shadow: 0 6px 0 #cc8800, 0 8px 20px rgba(0,0,0,0.4);
+            cursor: pointer;
+            pointer-events: auto;
+            z-index: 20;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .jump-btn:active {
+            transform: translateX(-50%) translateY(4px);
+            box-shadow: 0 2px 0 #cc8800;
         }
         .game-over {
             display: none;
@@ -109,191 +87,442 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(0,0,0,0.9);
-            padding: 30px 50px;
-            border-radius: 15px;
+            background: rgba(0,0,0,0.85);
+            padding: 40px 50px;
+            border-radius: 20px;
             text-align: center;
             z-index: 100;
+            color: white;
+            pointer-events: auto;
         }
         .game-over.show {
             display: block;
         }
+        .game-over h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        .game-over p {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #ffd700;
+        }
+        .restart-btn {
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: linear-gradient(145deg, #ffd700, #ffaa00);
+            border: none;
+            border-radius: 8px;
+            color: #1a1a2e;
+            cursor: pointer;
+        }
+        .high-score {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-top: 10px;
+        }
+        @media (min-width: 768px) {
+            .jump-btn {
+                display: none;
+            }
+        }
     </style>
+    <!-- Three.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
 
-    <h1><span>N</span> is for Ninja 🥷</h1>
-    
-    <div class="score-board">
+    <div class="ui title">
+        <h1><span>N</span> is for Ninja 🥷</h1>
+    </div>
+
+    <div class="ui score-board">
         Score: <span id="score">0</span>
     </div>
 
-    <div class="game-container">
-        <div class="road">
-            <div class="ninja" id="ninja">🥷</div>
-            <div class="obstacle" id="obstacle">🪨</div>
-        </div>
+    <div class="ui controls-hint">
+        Press SPACE or tap the button to jump!
     </div>
 
-    <div class="instructions">
-        <p>Press <strong>SPACE</strong> or click the button to jump over the rocks!</p>
-        <button onclick="jump()">JUMP!</button>
-    </div>
+    <button class="jump-btn" id="jumpBtn">JUMP</button>
 
     <div class="game-over" id="gameOver">
         <h2>💥 Game Over!</h2>
-        <p>Final Score: <span id="finalScore">0</span></p>
-        <button onclick="restartGame()" style="margin-top:20px;">Play Again</button>
+        <p>Score: <span id="finalScore">0</span></p>
+        <button class="restart-btn" onclick="restartGame()">Play Again</button>
+        <div class="high-score">High Score: <span id="highScore">0</span></div>
     </div>
 
     <script>
-        const ninja = document.getElementById('ninja');
-        const obstacle = document.getElementById('obstacle');
+        // ========== SOUND SYSTEM ==========
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+        }
+        function playSound(type) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            
+            if (type === 'jump') {
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'score') {
+                osc.frequency.setValueAtTime(523, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'hit') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.3);
+                gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // ========== GAME STATE ==========
+        let scene, camera, renderer, ninja, ground, obstacles = [];
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('ninjaHighScore') || '0');
+        let gameRunning = true;
+        let isJumping = false;
+        let velocityY = 0;
+        const GRAVITY = -0.018;
+        const JUMP_FORCE = 0.35;
+        let lastTime = 0;
+        let obstacleTimer = 0;
+        let difficultySpeed = 0.08;
+
+        // DOM elements
         const scoreEl = document.getElementById('score');
         const gameOverEl = document.getElementById('gameOver');
         const finalScoreEl = document.getElementById('finalScore');
+        const highScoreEl = document.getElementById('highScore');
+        const jumpBtn = document.getElementById('jumpBtn');
 
-        let isJumping = false;
-        let score = 0;
-        let gameLoop;
-        let obstaclePosition = 0;
-        let gameRunning = true;
+        // ========== INITIALIZE ==========
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x1a1a2e);
+            scene.fog = new THREE.Fog(0x1a1a2e, 15, 50);
 
-        // Create simple jump sound using Web Audio API
-        function playSound(type) {
-            try {
-                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const oscillator = audioCtx.createOscillator();
-                const gainNode = audioCtx.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                
-                if (type === 'jump') {
-                    oscillator.frequency.setValueAtTime(400, audioCtx.currentTime);
-                    oscillator.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
-                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
-                    oscillator.start(audioCtx.currentTime);
-                    oscillator.stop(audioCtx.currentTime + 0.2);
-                } else if (type === 'score') {
-                    oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
-                    oscillator.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
-                    gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-                    oscillator.start(audioCtx.currentTime);
-                    oscillator.stop(audioCtx.currentTime + 0.15);
-                } else if (type === 'hit') {
-                    oscillator.type = 'sawtooth';
-                    oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
-                    oscillator.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3);
-                    gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
-                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-                    oscillator.start(audioCtx.currentTime);
-                    oscillator.stop(audioCtx.currentTime + 0.3);
-                }
-            } catch (e) {
-                // Audio not supported — silently skip
+            // Camera
+            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 5, 10);
+            camera.lookAt(0, 1, 0);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            document.body.appendChild(renderer.domElement);
+
+            // Lights
+            const ambient = new THREE.AmbientLight(0x404080, 0.6);
+            scene.add(ambient);
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+            dirLight.position.set(5, 12, 6);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const fillLight = new THREE.DirectionalLight(0x6060ff, 0.3);
+            fillLight.position.set(-5, 5, 5);
+            scene.add(fillLight);
+
+            // Ground
+            const groundGeo = new THREE.PlaneGeometry(100, 50);
+            const groundMat = new THREE.MeshStandardMaterial({ 
+                color: 0x2a2a4a, 
+                roughness: 0.9,
+                metalness: 0.1
+            });
+            ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Lane markers
+            for (let i = 0; i < 30; i++) {
+                const markerGeo = new THREE.BoxGeometry(0.15, 0.02, 2);
+                const markerMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0x665500, emissiveIntensity: 0.3 });
+                const marker = new THREE.Mesh(markerGeo, markerMat);
+                marker.position.set(-1.5, 0.01, -i * 3 - 2);
+                scene.add(marker);
+                const marker2 = marker.clone();
+                marker2.position.x = 1.5;
+                scene.add(marker2);
             }
-        }
 
-        function jump() {
-            if (!gameRunning || isJumping) return;
-            
-            isJumping = true;
-            ninja.style.bottom = "140px";
-            playSound('jump');
-            
-            setTimeout(() => {
-                ninja.style.bottom = "20px";
-                isJumping = false;
-            }, 450);
-        }
+            // Ninja
+            buildNinja();
 
-        function updateScore() {
-            score++;
-            scoreEl.textContent = score;
-            if (score % 5 === 0) {
-                playSound('score');
+            // Stars in sky
+            for (let i = 0; i < 200; i++) {
+                const starGeo = new THREE.SphereGeometry(0.03 + Math.random() * 0.03, 8, 8);
+                const starMat = new THREE.MeshStandardMaterial({ 
+                    color: 0xffffff, 
+                    emissive: 0xffffff, 
+                    emissiveIntensity: 0.3 + Math.random() * 0.5 
+                });
+                const star = new THREE.Mesh(starGeo, starMat);
+                star.position.set(
+                    (Math.random() - 0.5) * 80,
+                    10 + Math.random() * 20,
+                    -30 - Math.random() * 40
+                );
+                scene.add(star);
             }
+
+            // Update high score display
+            highScoreEl.textContent = highScore;
+
+            // Events
+            window.addEventListener('resize', onResize);
+            document.addEventListener('keydown', onKeyDown);
+            jumpBtn.addEventListener('touchstart', onJumpTouch);
+            jumpBtn.addEventListener('mousedown', doJump);
+
+            // Start loop
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
         }
 
-        function checkCollision() {
-            const ninjaRect = ninja.getBoundingClientRect();
-            const obstacleRect = obstacle.getBoundingClientRect();
+        function buildNinja() {
+            const bodyGeo = new THREE.CapsuleGeometry(0.35, 0.6, 8, 16);
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x2c1a47 });
+            ninja = new THREE.Mesh(bodyGeo, bodyMat);
+            ninja.position.set(0, 0.8, 3);
+            ninja.castShadow = true;
+            scene.add(ninja);
+
+            // Head
+            const headGeo = new THREE.SphereGeometry(0.28, 16, 16);
+            const headMat = new THREE.MeshStandardMaterial({ color: 0x2c1a47 });
+            const head = new THREE.Mesh(headGeo, headMat);
+            head.position.set(0, 1.45, 0);
+            ninja.add(head);
+
+            // Mask
+            const maskGeo = new THREE.SphereGeometry(0.3, 16, 16);
+            const maskMat = new THREE.MeshStandardMaterial({ color: 0x4a2f70, transparent: true, opacity: 0.85 });
+            const mask = new THREE.Mesh(maskGeo, maskMat);
+            mask.scale.set(1, 0.65, 0.9);
+            mask.position.set(0, 1.45, 0.18);
+            ninja.add(mask);
+
+            // Eyes
+            const eyeGeo = new THREE.SphereGeometry(0.06, 8, 8);
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 0.6 });
+            const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+            eyeL.position.set(-0.12, 1.5, 0.42);
+            ninja.add(eyeL);
+            const eyeR = eyeL.clone();
+            eyeR.position.x = 0.12;
+            ninja.add(eyeR);
+
+            // Headband
+            const bandGeo = new THREE.BoxGeometry(0.7, 0.08, 0.1);
+            const bandMat = new THREE.MeshStandardMaterial({ color: 0x8b0000, emissive: 0x330000, emissiveIntensity: 0.2 });
+            const band = new THREE.Mesh(bandGeo, bandMat);
+            band.position.set(0, 1.6, 0.15);
+            ninja.add(band);
+
+            // Sword
+            const handleGeo = new THREE.CylinderGeometry(0.03, 0.04, 0.15, 8);
+            const handleMat = new THREE.MeshStandardMaterial({ color: 0x8b4513 });
+            const bladeGeo = new THREE.CylinderGeometry(0.015, 0.03, 0.6, 8);
+            const bladeMat = new THREE.MeshStandardMaterial({ color: 0xc0c0c0, emissive: 0x333333, emissiveIntensity: 0.2, metalness: 0.8, roughness: 0.2 });
+            const sword = new THREE.Group();
+            const h = new THREE.Mesh(handleGeo, handleMat);
+            h.position.y = 0.08;
+            sword.add(h);
+            const b = new THREE.Mesh(bladeGeo, bladeMat);
+            b.rotation.z = Math.PI / 2;
+            b.position.y = -0.25;
+            sword.add(b);
+            sword.position.set(0.55, 0.6, 0.25);
+            sword.rotation.x = -0.3;
+            sword.rotation.z = 0.4;
+            ninja.add(sword);
+        }
+
+        function createObstacle() {
+            const size = 0.5 + Math.random() * 0.3;
+            const geo = new THREE.DodecahedronGeometry(size, 0);
+            const mat = new THREE.MeshStandardMaterial({ 
+                color: 0x666677, 
+                roughness: 0.85,
+                metalness: 0.1
+            });
+            const rock = new THREE.Mesh(geo, mat);
+            rock.position.set(0, size * 0.6, -30);
+            rock.rotation.set(Math.random(), Math.random(), Math.random());
+            rock.castShadow = true;
+            rock.passed = false;
+            rock.userData = { type: 'rock' };
+            scene.add(rock);
+            obstacles.push(rock);
+        }
+
+        function doJump() {
+            initAudio();
+            if (!gameRunning || isJ
+            return;
+        }
+        isJumping = true;
+        velocityY = JUMP_FORCE;
+        playSound('jump');
+    }
+
+    function updatePhysics(deltaTime) {
+        if (!isJumping) return;
+        
+        velocityY += GRAVITY;
+        ninja.position.y += velocityY;
+
+        // Ground check
+        if (ninja.position.y <= 0.8) {
+            ninja.position.y = 0.8;
+            velocityY = 0;
+            isJumping = false;
+        }
+    }
+
+    function updateObstacles(deltaTime) {
+        const speed = difficultySpeed + (score * 0.002); // gets faster as score increases
+        
+        // Spawn new obstacles
+        obstacleTimer += deltaTime * 1000;
+        const spawnInterval = Math.max(1200 - score * 15, 600);
+        if (obstacleTimer > spawnInterval) {
+            createObstacle();
+            obstacleTimer = 0;
+        }
+
+        // Move & check obstacles
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            const obs = obstacles[i];
+            obs.position.z += speed;
+            obs.rotation.y += 0.01;
+            obs.rotation.x += 0.005;
+
+            // Collision detection
+            const dx = Math.abs(ninja.position.x - obs.position.x);
+            const dz = Math.abs(ninja.position.z - obs.position.z);
+            const dy = ninja.position.y - obs.position.y;
             
-            // Simple collision check
-            if (
-                ninjaRect.left < obstacleRect.right - 15 &&
-                ninjaRect.right > obstacleRect.left + 15 &&
-                ninjaRect.bottom > obstacleRect.top + 10
-            ) {
-                return true;
-            }
-            return false;
-        }
-
-        function obstaclePassed() {
-            // When rock passes the ninja safely, add score
-            const obstacleRect = obstacle.getBoundingClientRect();
-            const ninjaRect = ninja.getBoundingClientRect();
-            return obstacleRect.right < ninjaRect.left && !obstacle.passed;
-        }
-
-        function gameStep() {
-            if (!gameRunning) return;
-            
-            if (checkCollision() && !isJumping) {
+            if (dx < 0.6 && dz < 0.6 && obs.position.z > 2.5 && obs.position.z < 4.2 && ninja.position.y < 1.3) {
                 gameOver();
                 return;
             }
-            
-            if (obstaclePassed()) {
-                obstacle.passed = true;
-                updateScore();
+
+            // Score when passed
+            if (!obs.passed && obs.position.z > 5) {
+                obs.passed = true;
+                score++;
+                scoreEl.textContent = score;
+                if (score % 5 === 0) playSound('score');
             }
-            
-            gameLoop = requestAnimationFrame(gameStep);
-        }
 
-        function resetObstacle() {
-            obstacle.passed = false;
-        }
-
-        function gameOver() {
-            gameRunning = false;
-            cancelAnimationFrame(gameLoop);
-            playSound('hit');
-            finalScoreEl.textContent = score;
-            gameOverEl.classList.add('show');
-        }
-
-        function restartGame() {
-            score = 0;
-            scoreEl.textContent = 0;
-            gameRunning = true;
-            gameOverEl.classList.remove('show');
-            obstacle.style.animation = 'none';
-            obstacle.offsetHeight; // trigger reflow
-            obstacle.style.animation = 'moveObstacle 3s linear infinite';
-            obstacle.passed = false;
-            gameStep();
-            
-            // Reset obstacle detection on loop
-            obstacle.addEventListener('animationiteration', resetObstacle);
-        }
-
-        // Keyboard controls
-        document.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') {
-                e.preventDefault();
-                jump();
+            // Remove off-screen
+            if (obs.position.z > 15) {
+                scene.remove(obs);
+                obstacles.splice(i, 1);
             }
-        });
+        }
+    }
 
-        // Start game
-        obstacle.addEventListener('animationiteration', resetObstacle);
-        gameStep();
-    </script>
+    function gameOver() {
+        gameRunning = false;
+        playSound('hit');
+        finalScoreEl.textContent = score;
+        
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('ninjaHighScore', highScore);
+            highScoreEl.textContent = highScore;
+        }
+        
+        gameOverEl.classList.add('show');
+    }
+
+    function restartGame() {
+        // Clear old obstacles
+        obstacles.forEach(obs => scene.remove(obs));
+        obstacles = [];
+        
+        // Reset game state
+        score = 0;
+        scoreEl.textContent = '0';
+        gameRunning = true;
+        gameOverEl.classList.remove('show');
+        ninja.position.y = 0.8;
+        velocityY = 0;
+        isJumping = false;
+        obstacleTimer = 0;
+        difficultySpeed = 0.08;
+        
+        // Resume loop
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+    }
+
+    function onKeyDown(e) {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            doJump();
+        }
+    }
+
+    function onJumpTouch(e) {
+        e.preventDefault();
+        initAudio();
+        doJump();
+    }
+
+    function onResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate(currentTime) {
+        if (!gameRunning) return;
+        
+        requestAnimationFrame(animate);
+        const deltaTime = (currentTime - lastTime) / 1000;
+        lastTime = currentTime;
+
+        updatePhysics(deltaTime);
+        updateObstacles(deltaTime);
+
+        // Ninja idle/bob animation
+        const bob = Math.sin(currentTime * 0.005) * 0.02;
+        if (!isJumping) {
+            ninja.position.y = 0.8 + bob;
+            ninja.rotation.y = Math.sin(currentTime * 0.003) * 0.03;
+        }
+
+        renderer.render(scene, camera);
+    }
+
+    // Start everything!
+    init();
+</script>
 </body>
 </html>
