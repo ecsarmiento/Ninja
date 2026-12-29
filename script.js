@@ -1,3 +1,5 @@
+// ========== NINJA GAME — FULL SCRIPT.JS ==========
+
 // ========== SOUND SYSTEM ==========
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx;
@@ -190,6 +192,8 @@ function startSpawning() {
         const interval = Math.max(700, 1400 - score * 35);
         spawnInterval = setTimeout(updateSpawnRate, interval);
     }
+    spawnInterval = setTimeout(updateSpawnRate, 1100);
+}
 
 // ========== FIREBASE — SAVE SCORE ==========
 function saveScoreToFirebase() {
@@ -247,10 +251,5 @@ jumpBtn.addEventListener('touchstart', (e) => {
 
 saveScoreBtn.addEventListener('click', saveScoreToFirebase);
 
-// ========== START GAME ==========
+// ========== START THE GAME! ==========
 startSpawning();
-
-    spawnInterval = setTimeout(updateSpawnRate, 1100);
-}
-
-// ========== FIREBASE — SAVE SCORE =========
