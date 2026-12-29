@@ -3,46 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>N is for Ninja 🥷</title>
+    <title>Ninja</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Firebase - loads from CDN -->
+    <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 </head>
 <body>
 
-    <!-- Stars Background -->
-    <div class="stars" id="stars"></div>
+    <!-- Sunflower Background -->
+    <div class="bg-pattern" id="bgPattern"></div>
 
     <!-- Title & Score -->
-    <div class="title">
-        <h1><span>N</span> is for Ninja 🥷</h1>
-    </div>
+    <div class="game-title">Ninja</div>
     <div class="score-board">Score: <span id="score">0</span></div>
     <div class="high-score">Best: <span id="highScore">0</span></div>
 
     <!-- Game Area -->
     <div class="game-container">
-        <div class="road" id="road">
+        <div class="ground" id="ground">
             <div class="ninja" id="ninja">🥷</div>
         </div>
     </div>
 
     <!-- Controls -->
     <div class="instructions">
-        Press <strong>SPACE</strong> or tap to jump over the rocks!
+        Press <strong>SPACE</strong> or tap to jump!
     </div>
-    <button class="jump-btn" id="jumpBtn">JUMP!</button>
+    <button class="jump-btn" id="jumpBtn">🌻 JUMP</button>
 
     <!-- Game Over Screen -->
     <div class="game-over" id="gameOver">
-        <h2>💥 Game Over!</h2>
-        <p>Your Score: <span id="finalScore">0</span></p>
+        <h2>Game Over!</h2>
+        <p>Score: <span id="finalScore">0</span></p>
         
-        <div class="name-input" id="nameInputSection">
-            <label>Your Name:</label>
-            <input type="text" id="playerName" placeholder="Enter your name" maxlength="12">
-            <button class="save-btn" id="saveScoreBtn">Save Score</button>
+        <div class="name-input">
+            <input type="text" id="playerName" placeholder="Your name" maxlength="12">
+            <button class="save-btn" id="saveScoreBtn">Save</button>
         </div>
         
         <button class="restart-btn" onclick="restartGame()">Play Again</button>
